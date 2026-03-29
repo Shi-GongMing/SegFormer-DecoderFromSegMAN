@@ -1,0 +1,47 @@
+experiment_name: segformer_loveda_baseline
+save_dir: outputs/segformer_loveda_baseline
+seed: 42
+device: cuda # Use "cuda" for GPU, "mps" for Apple Silicon, or "cpu" for CPU
+num_classes: 7
+ignore_index: 255
+class_names: ["background","building","road", "water", "barren", "forest", "agricultural"]
+
+data:
+  train_image_dir: /root/SegFormerBackbone/datasets/data/loveDA/Train/Train/images
+  train_mask_dir: /root/SegFormerBackbone/datasets/data/loveDA/Train/Train/masks
+  val_image_dir: /root/SegFormerBackbone/datasets/data/loveDA/Val/Val/images
+  val_mask_dir: /root/SegFormerBackbone/datasets/data/loveDA/Val/Val/masks
+  img_suffix: .png
+  mask_suffix: .png
+  val_size: [512, 512]
+
+
+model:
+  in_chans: 3
+  decoder_dim: 256
+  drop_path_rate: 0.15
+  dropout: 0.15
+  decoder_type: segformer
+
+train:
+  epochs: 200
+  batch_size: 32
+  val_batch_size: 32
+  num_workers: 8
+  crop_size: [512, 512]
+  scale_range: [0.5, 2.0]
+  hflip_prob: 0.5
+  color_jitter_prob: 0.2
+  base_lr: 0.0002
+  weight_decay: 0.01
+  grad_clip: 1.0
+  amp: true #CUDA->true, MPS->false, CPU->false
+  log_interval: 10
+  save_visuals_every: 99
+  use_tensorboard: true
+  compile_model: false
+  min_lr: 0.000001
+
+
+resume: ""
+checkpoint_for_infer: outputs/segformer_decoder_loveda/best_miou.pth
